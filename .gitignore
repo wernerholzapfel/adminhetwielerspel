@@ -1,37 +1,13 @@
-# Specifies intentionally untracked files to ignore when using Git
-# http://git-scm.com/docs/gitignore
-
-*~
-*.sw[mnpcod]
-.tmp
-*.tmp
-*.tmp.*
-UserInterfaceState.xcuserstate
-$RECYCLE.BIN/
-
-*.log
-log.txt
-
-
-/.sourcemaps
-/.versions
-/coverage
-
-# Ionic
-/.ionic
-/www
-/platforms
-/plugins
-
 # Compiled output
 /dist
 /tmp
 /out-tsc
-/bazel-out
+/www
+/legacy
 
 # Node
-/node_modules
-npm-debug.log
+node_modules/
+npm-debug.log*
 yarn-error.log
 
 # IDEs and editors
@@ -41,8 +17,8 @@ yarn-error.log
 .c9/
 *.launch
 .settings/
-*.sublime-project
 *.sublime-workspace
+*.sublime-project
 
 # Visual Studio Code
 .vscode/*
@@ -52,17 +28,21 @@ yarn-error.log
 !.vscode/extensions.json
 .history/*
 
-
-# Miscellaneous
-/.angular
-/.angular/cache
-.sass-cache/
-/connect.lock
+# Angular / Ionic / Firebase
+.angular/
+/.ionic
+/.firebase/hosting.*.cache
 /coverage
-/libpeerconnection.log
-testem.log
-/typings
+.sass-cache/
+__screenshots__/
+
+# Legacy build output
+/legacy/www
+
+# Database dumps
+*.bkp
 
 # System files
 .DS_Store
 Thumbs.db
+*.log

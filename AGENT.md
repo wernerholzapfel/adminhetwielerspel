@@ -1,24 +1,35 @@
-# AGENT.md — Het Wielerspel Admin
+# AGENT.md — Het Wielerspel Admin v2
 
-Gids voor (AI-)agents en ontwikkelaars die aan het beheerportaal van Het Wielerspel werken. Dit is de stand van de code op de
-`v2`-branch. De code zelf is nog v1 (Angular 15, Ionic 6). De publieksapp staat in `../wielrenapp`, de API in `../wielrenapi`.
+Gids voor (AI-)agents en ontwikkelaars die aan het beheerportaal werken. v2 is een herbouw. v1 (Angular 15, Ionic 6) staat als
+naslag in `legacy/`. Die map staat niet in git, maar wel in de historie vóór v2.
+
+Design: canvas [Het Wielerspel Admin – Ronde klaarzetten](https://claude.ai/artifact/816BX5cao4xzr21j6yjfQ3).
+De publieksapp staat in `../wielrenapp`, de API in `../wielrenapi`. Elke repo is zelfstandig: er is geen gedeelde library.
 
 ---
 
 ## 1. Wat is de app
 
-Het **admin-portaal** is een Ionic/Angular-webapp waarmee de beheerders (Werner en Tom) een ronde inrichten en bijhouden:
+Het **admin-portaal** van Het Wielerspel. Het doel is **een ronde zo snel mogelijk klaarzetten** en tijdens de ronde de
+uitslagen verwerken. Het draait alleen als website, voor de laptop, via Firebase Hosting (project `hetwielerspeladmin`).
 
-1. Een ronde (tour) kiezen.
-2. Ploegen aan de ronde koppelen.
-3. Per ploeg renners toevoegen met hun waarde (de tourriders).
-4. Etappes aanmaken en per etappe de top 20 invoeren.
-5. De eindklassementen invoeren: algemeen, berg, punten en jongeren.
-6. Scores herberekenen, de cache legen, een pushnotificatie sturen en de all-time ranking bijwerken.
-7. Headlines (nieuwsberichten) beheren en controleren of de inschrijvingen compleet zijn.
+**Klaarzetten** gaat in vijf stappen. `SetupStore` berekent per stap of hij klaar is en wat er nog ontbreekt.
 
-De app draait alleen op het web, via Firebase Hosting (project `hetwielerspeladmin`). Capacitor is wel geconfigureerd, maar er zijn
-geen native projecten.
+| Stap | Route | Snelheidswinst |
+|---|---|---|
+| 1. Ronde | `/ronde` | Aanmaken of bewerken, deadline zetten, inschrijving openen (`PATCH /tours/:id`) |
+| 2. Ploegen | `/ploegen` | Kaartenraster, zoeken en filter, "Zelfde als vorige ronde" |
+| 3. Renners en waardes | `/renners` | Startlijst plakken, waarde met één toets, selecties en waardes overnemen |
+| 4. Etappes | `/etappes` | Generator (start, aantal, rustdagen), namen plakken als kolom, type per etappe |
+| 5. Inschrijving | `/ronde` | Ronde actief zetten (zet de andere uit), headline via `/headlines` |
+
+**Tijdens de ronde:**
+- `/uitslag/:etappeId`: top 20 met het toetsenbord. **Publiceren** doet in één keer: opslaan, wachten tot alles is
+  weggeschreven, punten berekenen, cache legen en (optioneel) een notificatie sturen.
+- `/klassementen`: de vier eindklassementen.
+- `/deelnemers`: compleet of incompleet.
+- `/headlines`
+- `/beheer`: losse acties.
 
 ---
 
@@ -26,14 +37,14 @@ geen native projecten.
 
 | Onderdeel | Versie |
 |---|---|
-| Angular | 15: NgModules, `constructor`-injectie, `*ngIf`/`*ngFor` |
-| Ionic | 6 (`@ionic/angular`) |
-| Data | REST-API (`environment.apiBaseUrl`) + Firebase Auth via `@angular/fire/compat` 7 |
-| State | RxJS 7.5, `BehaviorSubject`s in services; geen NgRx en geen signals |
-| Tests en lint | Karma + Jasmine (`ng test`), angular-eslint 14 |
-| TypeScript | 4.8, `strict: true`, maar `strictPropertyInitialization: false` |
+| Angular | 22.2: standalone, zoneless, signals, `rxResource`, `linkedSignal`, `input()`/`model()`, `@if`/`@for` |
+| UI | **Geen Ionic.** Gewone Angular, `@angular/cdk` drag-drop |
+| Data | REST-API (`environment.apiBaseUrl`) + Firebase Auth (JS SDK 13, alleen auth) |
+| Fonts | Barlow en Barlow Condensed via `@fontsource` |
+| Tests en lint | Vitest (`ng test`), angular-eslint |
+| Node | 24 (zie `.nvmrc`) |
 
-Er is geen `.nvmrc`. Angular 15 werkt niet met de nieuwste Node-versies: gebruik Node 18 als `ng serve` of `ng build` faalt.
+De versies staan exact vastgepind (`.npmrc` met `save-exact=true`) en volgen `../wielrenapp`.
 
 ---
 
@@ -41,134 +52,83 @@ Er is geen `.nvmrc`. Angular 15 werkt niet met de nieuwste Node-versies: gebruik
 
 ```
 src/
+  styles.scss            # tokens + ui (uit wielrenapp) + admin
+  theme/
+    tokens.scss, ui.scss # GEKOPIEERD uit wielrenapp: --hws-* tokens en .hws-* klassen
+    admin.scss           # desktop: .adm-page, .adm-card, .adm-btn, .adm-table, .adm-pills, .adm-split, ...
   environments/          # apiBaseUrl + Firebase-config (prod via fileReplacements)
-  theme/variables.scss   # Ionic-kleuren
-  global.scss
   app/
-    app.module.ts        # registreert services, TokenInterceptor, locale nl-NL en AngularFire
-    app-routing.module.ts
-    app.component.*      # zijmenu (ion-split-pane) met de geselecteerde tour en <app-login>
-    constants/           # klassement-identifiers en Nederlandse labels
-    interceptor/         # token (actief), http-error en loader (beide niet geregistreerd)
-    models/              # I-interfaces: tour, team, rider, tourrider, etappe (+ classificaties), headline
-    services/            # één service per API-resource
-    components/          # herbruikbare onderdelen en modals, elk met een eigen NgModule
+    app.ts               # router-outlet + toasts
+    app.routes.ts        # /login, daarna alles onder Shell met adminGuard
+    core/                # api.service (ALLE endpoints), models, auth.service (+isAdmin), auth.interceptor,
+                         # admin.guard, firebase, toast.service (+errorMessage)
+    data/                # tour.store (gekozen ronde, ploegen+renners, etappes, headlines), setup.store (stappen)
+    lib/                 # pure logica + specs: batch, rider-match, startlist-parser, stage-generator, publish
+    shared/              # shell (zijmenu), ranking-editor (top-N invoer), ui/ (icon, flag, logo: gekopieerd)
     pages/<scherm>/      # één map per scherm, lazy geladen
-    folder/              # restant van de Ionic-starter, ongebruikt
+public/                  # flags/ (uit wielrenapp), favicon
+legacy/                  # v1, alleen naslag (gitignored)
 ```
 
-### Schermen en routes
+---
 
-| Route | Pagina | Doel |
-|---|---|---|
-| `/tour` (standaard) | `TourPage` | Lijst van rondes; `setActive` zet de geselecteerde tour |
-| `/teams` | `TeamsListPage` | Ploegen aanvinken en koppelen aan de ronde (`POST /tours/setteams`) |
-| `/renners` | `RennersPage` | Per ploeg (`<app-team>`) renners zoeken en toevoegen met een waarde; nieuwe renner aanmaken |
-| `/predictions-state` | `PredictionsStatePage` | Overzicht per deelnemer: is het team compleet? |
-| `/etappes` | `EtappeListPage` | Etappes van de ronde; nieuwe etappe via de modal `AddEtappeComponent` |
-| `/etappe-uitslag/:id` | `EtappeUitslagPage` | Top 20 van een etappe samenstellen (drag & drop), opslaan, score berekenen |
-| `/klassementen` | `KlassementenPage` | Keuze van het klassement; `<app-uitslagen-grid>` doet het invoeren en opslaan |
-| `/headlines` | `HeadlinesPage` | Headlines toevoegen en bewerken (inline `ion-modal`) |
-| `/standen` | `StandenPage` | Beheerknoppen: scores per klassement, cache legen, notificatie, all-time ranking |
-| `/login` | (wijst naar `StandenPage`) | Inloggen gebeurt in het zijmenu via `<app-login>` |
+## 4. Conventies
 
-### Componenten
-
-- `team`: één ploeg met zijn tourriders. Je kunt een renner zoeken en toevoegen met een waarde uit `valueList`
-  (200 … 10), een tourrider verwijderen of bewerken.
-- `edit-tourrider`: modal om de renner, de status `isOut` en `latestEtappe` van een tourrider aan te passen.
-- `add-etappe`: modal voor een nieuwe etappe.
-- `uitslagen-grid`: invoer van een eindklassement, dezelfde opzet als de etappe-uitslag.
-- `login`: inloggen met e-mail en wachtwoord via Firebase.
+- **State**: een `@Injectable({ providedIn: 'root' })` store met `rxResource`, reactief op `tourId`. Na een wijziging
+  `store.x.reload()`. Een optimistische update gaat via `resource.value.update()` (zie `RennersPage.setValue`).
+- **Formulieren**: de app is zoneless. Een formulier dat in code gevuld wordt, is daarom een `signal`/`linkedSignal`
+  met `[(ngModel)]="form().veld"`. Een gewone property ververst de view niet.
+- **API**: alle endpoints staan in `core/api.service.ts`. Het token komt er via `authInterceptor` bij. Bulkacties lopen
+  via `runLimited` (max. 5 tegelijk), zodat Render niet overspoeld wordt.
+- **Spelregels**: `RIDER_VALUES` (200…10), `RIDERS_PER_TEAM` (8) en `STAGES_PER_TOUR` (21) staan in
+  `data/setup.store.ts`. De regels voor een compleet team staan in `pages/deelnemers` (`isComplete`).
+- **Componenten**: `OnPush`, `inject()`, `input()`. Bestandsnamen zonder `.component`. Pagina's hebben het prefix `app-`,
+  de gekopieerde UI-bouwstenen `hws-`.
+- **Styling**: gebruik eerst `.adm-*` (admin.scss) en `.hws-*` (ui.scss) met de tokens. Geen hardcoded kleuren als er een
+  token voor bestaat. Wijzigingen aan `tokens.scss`/`ui.scss` neem je over uit wielrenapp, niet andersom.
+- **Toetsenbord**: renners `/` (zoeken), `J`/`K` (ploeg), `1–9 0 -` (waarde), `↓`. In de uitslag Enter (toevoegen),
+  Alt + `↑`/`↓` (verplaatsen) en Delete. Globale sneltoetsen negeren getypte tekst in velden (`isTyping`).
+- **Teksten** zijn Nederlands. Een joker heet in de API `linkebal`.
 
 ---
 
-## 4. Data en API
-
-- **Geselecteerde ronde**: `UiService.selectedTour` is een `BehaviorSubject<ITour>`. Bij het opstarten krijgt hij de
-  actieve tour (`GET /tour/active`), daarna zet `TourPage` hem. Vrijwel elk scherm luistert ernaar met
-  `switchMap(tour => tour.id ? service.get…(tour.id) : of([]))`. De beginwaarde is `{ id: '' }`, controleer dus altijd op `tour.id`.
-- **Auth**: `TokenInterceptor` voegt `Authorization: Bearer <Firebase ID-token>` toe als de gebruiker is ingelogd. De API
-  controleert de adminrechten. Een 403 betekent dus: niet ingelogd of geen admin.
-- **Endpoints** staan verspreid over de services in `services/`. De belangrijkste:
-
-| Service | Endpoints |
-|---|---|
-| `TourService` | `GET /tour/active`, `GET /tours` |
-| `TeamService` | `GET /teams/admin/tour/:tourId`, `GET /teams/tour/:tourId`, `POST /tours/setteams` |
-| `RiderService` | `GET /riders`, `POST /riders`, `POST /tourriders` (renner aan ploeg) |
-| `TourriderService` | `GET /tourriders/tour/:tourId[/team/:teamId]`, `POST`/`PUT /tourriders`, `DELETE /tourriders/:id` |
-| `EtappeService` | `GET /etappes/tour/:tourId`, `POST /etappes` |
-| `ClassificationsService` | `GET`/`POST /stageclassifications`, `GET`/`POST /{tour,mountain,points,youth}classifications` |
-| `PredictionScoreService` | `PUT /prediction-score/{algemeen,berg,punten,jongeren}/:tourId`, `PUT /prediction-score/etappe/:tourId/:etappeId`, `PUT /participants/cache` |
-| `PredictionStateService` | `GET /predictions/state/:tourId` |
-| `HeadlineService` | `GET /headlines/:tourId`, `POST /headlines` |
-| `NotificationService` | `POST /notification` |
-| `CareerService` | `GET /prediction-score/career/updateall` |
-
-### Volgorde na een etappe
-
-1. Voer de top 20 in en sla op op `/etappe-uitslag/:id`.
-2. Druk daar op de knop voor de score (`updatePredictionScoreEtappe`).
-3. Leeg op `/standen` de cache (`PUT /participants/cache`), zodat de publieksapp de nieuwe stand toont.
-4. Stuur eventueel een notificatie.
-
-Na de laatste etappe: voer de vier eindklassementen in op `/klassementen`, bereken op `/standen` per klassement de score,
-leeg de cache en werk de all-time ranking bij.
-
-### Compleet team (`predictions-state`)
-
-Een team is compleet bij 11 renners, 1 meesterknecht, 1 beschermde renner, 1 waterdrager en 1 joker (15 in totaal), een totale
-waarde van maximaal 800, een joker met waarde 10 en een beschermde renner met dezelfde waarde als de meesterknecht.
-
----
-
-## 5. Conventies
-
-- **Nieuwe pagina**: maak hem met `ionic g page pages/<naam>` (map met `-routing.module`, `.module`, `.page.ts/html/scss/spec`) en
-  voeg een lazy route toe in `app-routing.module.ts` en een menu-item in `AppComponent.appPages`.
-- **Nieuw component**: elk component heeft een eigen NgModule. Importeer die in de module van de pagina die hem gebruikt.
-- **Services**: één per resource, `providedIn: 'root'`, en de URL altijd als `${environment.apiBaseUrl}/…`. Een paar services
-  staan ook nog in `providers` van `AppModule`. Dat is overbodig, maar onschuldig.
-- **Abonnementen**: gebruik het patroon `unsubscribe = new Subject<void>()` + `takeUntil(this.unsubscribe)` en ruim op in
-  `ngOnDestroy`. Herladen na een save gaat via een `fetch$ = new BehaviorSubject(true)` in `combineLatest`.
-- **Feedback**: `uiService.presentToast(message, color?)` (bovenaan, standaard `tertiary`). Zoeken op rennernaam gaat
-  accent-ongevoelig met `uiService.filterRiders`/`filterTourriders` (minimaal 2 tekens).
-- **Modals**: `ModalController.create({ component, componentProps })` en dan `onWillDismiss()` met de rol `'save'`. Inline
-  `ion-modal`s (headlines, renners) gebruiken de rol `'confirm'`.
-- **Teksten** zijn Nederlands: ronde/tour, ploeg/team, renner/tourrider, etappe, klassement, waarde. Een joker heet in de API
-  `linkebal` (`isLinkebal`).
-- **Imports**: gebruik `src/app/...` (absolute paden), want dat doet de meeste code al.
-
----
-
-## 6. Commando's
+## 5. Commando's
 
 ```bash
+nvm use                 # Node 24
 npm install
 npm start               # ng serve → http://localhost:4200
-npm test                # Karma/Jasmine (veel specs zijn nog de gegenereerde standaardversies)
+npm test                # Vitest
 npm run lint
-npm run build           # → www/ (production is de standaardconfiguratie)
-firebase deploy --only hosting   # project hetwielerspeladmin, serveert www/
+npm run build           # → www/
+npm run deploy          # build + firebase deploy --only hosting
 ```
 
-`environment.ts` wijst nu naar de productie-API (`https://hetwielerspel.onrender.com`). Zet voor lokaal werk tegen
-`../wielrenapi` de regel met `http://localhost:3000` terug. Let op: een `ng serve` tegen de productie-API werkt dus op de
-echte data.
+**Let op:** `environment.ts` wijst standaard naar de **productie-API**. Zet voor testen de regel met `http://localhost:3000`
+aan en draai `../wielrenapi` lokaal tegen een **lokale** database. De `.env` van de API wijst ook naar productie.
+
+---
+
+## 6. API-afhankelijkheden (`../wielrenapi`, branch `v2-admin`)
+
+Nodig voor v2, niet aanwezig in de oude API:
+- `PATCH /etappes/:id` en een optioneel `type` bij `POST /etappes`. Zonder dat verwijdert de whitelist van de
+  ValidationPipe `type` en `id`.
+- `PATCH /tours/:id` (deadline, isActive, hasEnded). `isActive: true` zet de andere tours uit.
+- `AdminMiddleware` (custom claim `admin`) op alle beheer-schrijfroutes.
+
+Eigenaardigheden waar de admin omheen werkt:
+- `POST /stageclassifications` antwoordt voordat alle regels zijn weggeschreven (`forEach(async…)`).
+  `lib/publish.ts` pollt daarom tot het aantal klopt, en pas dan worden de punten berekend.
+- `POST /tourriders` vraagt een `waarde`. Een renner zonder waarde krijgt `0` en telt als "zonder waarde".
+- `GET /teams/tour/:id` levert de renners per ploeg, maar zonder `latestEtappe`. Uitgevallen renners worden daarom voor de
+  hele ronde getoond.
 
 ---
 
 ## 7. Bekende open punten
 
-- `/login` laadt de `StandenPage`; inloggen gaat alleen via het zijmenu. Er is geen route-guard, dus elke pagina is open.
-  Afscherming gebeurt alleen door de API.
-- `HttpErrorInterceptor` en `LoaderInterceptor` zijn niet geregistreerd. `LoaderInterceptor` importeert een `LoaderService`
-  die niet bestaat. Fouten van de API geven daardoor geen toast.
-- `RennersPage.onWillDismiss` roept `this.setupinitNewRiderObject` aan zonder `()`, dus het formulier wordt na het opslaan niet leeggemaakt.
-- `addTourriderToStageClassification` en `addTourriderToClassification` hebben een lege `if (length === 20)`: er is geen
-  limiet op 20 plaatsen.
-- `StandenPage.updateStand` en `updateRenners` zijn nog `todo`.
-- Veel responses zijn `any`. `IPostRider` en `ITourrider` worden los gebruikt in plaats van gedeelde DTO's met de API.
-- `folder/` en de starter-test in `app.component.spec.ts` (`/folder/Inbox`) zijn restanten van de Ionic-template.
-- `.firebase/hosting.*.cache` staat in git. Dat bestand verandert bij elke deploy.
+- De flows zijn nog niet end-to-end getest tegen een lokale API met database. De pure logica heeft unit tests.
+- "Alle WorldTeams aan" uit het design kan niet: `Team` heeft geen categorie.
+- `AddFireBaseUserToRequest` in de API roept bij een ontbrekend token geen `next()` aan, waardoor zo'n request blijft hangen.
+- Etappetype wordt alleen opgeslagen; de app gebruikt het (nog) niet.

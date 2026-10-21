@@ -1,0 +1,352 @@
+// Desktop-layout van het admin-portaal, bovenop tokens.scss en ui.scss (uit wielrenapp).
+
+html,
+body {
+  margin: 0;
+  background: var(--hws-ground);
+  min-height: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hws-primary);
+  outline-offset: 2px;
+}
+
+// Pagina
+.adm-page {
+  padding: 32px 40px 48px;
+  max-width: 1160px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (max-width: 720px) {
+    padding: 20px 16px 40px;
+  }
+}
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.adm-eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hws-muted);
+}
+.adm-title {
+  margin: 4px 0 0;
+  font-family: var(--hws-font-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+}
+.adm-lead {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--hws-ink-3);
+}
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+// Kaarten
+.adm-card {
+  background: var(--hws-surface);
+  border-radius: var(--hws-radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &--flush {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  &--dark {
+    background: var(--hws-ink);
+    color: #ffffff;
+  }
+  &--soft {
+    background: var(--hws-primary-soft);
+  }
+}
+.adm-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hws-line);
+
+  .adm-card > & {
+    margin: -20px -20px 0;
+  }
+}
+.adm-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--hws-line);
+}
+.adm-h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.adm-muted {
+  font-size: 14px;
+  color: var(--hws-muted);
+}
+
+// Knoppen (compacter dan de mobiele .hws-btn)
+.adm-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--hws-radius-sm);
+  border: 1px solid var(--hws-line-strong);
+  background: var(--hws-surface);
+  color: var(--hws-ink);
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &--primary {
+    background: var(--hws-primary);
+    border-color: var(--hws-primary);
+    color: #ffffff;
+  }
+  &--accent {
+    background: var(--hws-accent);
+    border-color: var(--hws-accent);
+    color: var(--hws-on-accent);
+    font-weight: 700;
+  }
+  &--danger {
+    color: var(--hws-penalty);
+    border-color: var(--hws-danger-line);
+  }
+  &--small {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  &:disabled {
+    background: var(--hws-disabled);
+    border-color: var(--hws-disabled);
+    color: var(--hws-ink-2);
+    cursor: default;
+  }
+}
+
+// Velden
+.adm-input,
+.adm-select,
+.adm-textarea {
+  min-height: 44px;
+  box-sizing: border-box;
+  border-radius: var(--hws-radius-sm);
+  border: 1px solid var(--hws-line-strong);
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  background: var(--hws-surface);
+  color: var(--hws-ink);
+}
+.adm-textarea {
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.adm-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hws-ink-3);
+}
+
+// Tabellen
+.adm-table-wrap {
+  overflow-x: auto;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th {
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hws-muted);
+  }
+  td {
+    padding: 6px 8px;
+    border-top: 1px solid var(--hws-line);
+    vertical-align: middle;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 20px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 20px;
+  }
+  tr.is-warn td {
+    background: var(--hws-own);
+  }
+}
+
+// Kleine waarde-knoppen (waarde van een renner, type etappe)
+.adm-pills {
+  display: flex;
+  gap: 4px;
+
+  button {
+    min-width: 40px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--hws-line);
+    background: var(--hws-surface-3);
+    color: var(--hws-ink-3);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--hws-primary);
+      border-color: var(--hws-primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+}
+
+// Status-labels
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--hws-surface-2);
+  color: var(--hws-ink-3);
+
+  &--done {
+    background: var(--hws-primary-soft);
+    color: var(--hws-primary-strong);
+  }
+  &--busy {
+    background: var(--hws-own);
+    color: var(--hws-on-own);
+  }
+  &--bad {
+    background: var(--hws-penalty-soft);
+    color: var(--hws-penalty);
+  }
+}
+.adm-warn {
+  color: var(--hws-rank-down);
+  font-weight: 600;
+}
+
+// Team-afkorting in een blokje
+.adm-badge {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--hws-primary-soft);
+  color: var(--hws-primary-strong);
+  font-family: var(--hws-font-display);
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Twee kolommen die op een smal scherm stapelen
+.adm-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+
+  > .main {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  > .side {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+// Zoekresultaten onder een veld
+.adm-dropdown {
+  margin-top: 6px;
+  background: var(--hws-surface);
+  border: 1px solid var(--hws-line-strong);
+  border-radius: var(--hws-radius-md);
+  box-shadow: 0 8px 24px rgba(15, 30, 31, 0.12);
+  overflow: hidden;
+
+  button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-top: 1px solid var(--hws-line);
+    background: var(--hws-surface);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:first-child {
+      border-top: 0;
+    }
+    &.is-active,
+    &:hover {
+      background: var(--hws-primary-soft);
+    }
+  }
+}
+
+kbd {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  background: var(--hws-surface-2);
+  border-radius: 6px;
+  padding: 2px 8px;
+}

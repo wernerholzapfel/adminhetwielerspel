@@ -1,0 +1,51 @@
+// Design tokens van het Wielerspel-design (canvas "Het Wielerspel – Inschrijven & Stand").
+
+:root {
+  // Kleuren
+  --hws-primary: #0b6e78;
+  --hws-primary-strong: #08525a;
+  --hws-primary-soft: #e0f0f1;
+  --hws-on-primary-muted: #cdebee;
+  --hws-ink: #0f1e1f;
+  --hws-ink-2: #24393b;
+  --hws-ink-3: #3c4a4b;
+  --hws-muted: #5b6b6c;
+  --hws-ground: #f2f4f3;
+  --hws-surface: #ffffff;
+  --hws-surface-2: #eef1f0;
+  --hws-surface-3: #f5f7f6;
+  --hws-line: #e8eceb;
+  --hws-line-strong: #cbd5d4;
+  --hws-disabled: #b7c6c7;
+
+  --hws-accent: #f5c518; // gele trui
+  --hws-on-accent: #2a2200;
+  --hws-own: #fff6d1; // eigen regel
+  --hws-own-line: #e9cd5e;
+  --hws-on-own: #4a3b00;
+
+  --hws-rank-up: var(--hws-primary);
+  --hws-rank-down: #b54708;
+  --hws-penalty: #8a1c14;
+  --hws-penalty-soft: #fbe4e1;
+  --hws-danger: #a3211a;
+  --hws-danger-line: #e4b3ae;
+
+  --hws-jersey-yellow: #f5c518;
+  --hws-jersey-green: #2e9e5b;
+  --hws-jersey-polka: #d7263d;
+  --hws-medal-1: #f5c518;
+  --hws-medal-2: #d5dcdb;
+  --hws-medal-3: #e7b98f;
+
+  // Typografie
+  --hws-font: 'Barlow', system-ui, -apple-system, sans-serif;
+  --hws-font-display: 'Barlow Condensed', 'Barlow', sans-serif;
+
+  // Vormen
+  --hws-radius-lg: 16px;
+  --hws-radius-md: 12px;
+  --hws-radius-sm: 10px;
+  --hws-gutter: 16px;
+  --hws-tap: 44px;
+}
