@@ -3,6 +3,11 @@
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button fill="outline" id="open-modal">
+        Voeg toe
+        <ion-icon slot="end" name="add"></ion-icon>
+      </ion-button> </ion-buttons>
     <ion-title>Renners</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -12,14 +17,62 @@
     <ion-grid class="ion-no-padding">
       <ion-row>
         <ion-col sizeLg="6" sizeXs="12" *ngFor="let team of teams;trackBy:trackByTeamId">
-          <app-team [team]="team"
-          [riders]="riders"
-          [alreadySelectedRiders]="alreadySelectedRiderIds"
-          (addRiderToAlreadySelected)="addRiderToAlreadySelected($event)"
-          (removeRiderFromAlreadySelected)="removeRiderFromAlreadySelected($event)">
+          <app-team [team]="team" [riders]="riders" [alreadySelectedRiders]="alreadySelectedRiderIds"
+            (addRiderToAlreadySelected)="addRiderToAlreadySelected($event)"
+            (removeRiderFromAlreadySelected)="removeRiderFromAlreadySelected($event)">
           </app-team>
         </ion-col>
       </ion-row>
     </ion-grid>
   </ng-container>
+
+  <ion-modal trigger="open-modal" (willDismiss)="onWillDismiss($event)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button (click)="cancel()">Cancel</ion-button>
+          </ion-buttons>
+          <ion-title>Welcome</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="confirm()" [strong]="true">Confirm</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding" *ngIf="newRider">
+        <ion-item>
+          <ion-label position="stacked">firstName</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.firstName"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">firstNameShort</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.firstNameShort"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">initials</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.initials"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">surName</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.surName"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">surNameShort</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.surNameShort"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">nationality</ion-label>
+          <ion-input type="text"  [(ngModel)]="newRider.nationality"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">isActive</ion-label>
+          <ion-toggle [(ngModel)]="newRider.isActive"></ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">dateOfBirth</ion-label>
+          <ion-datetime presentation="date" [(ngModel)]="newRider.dateOfBirth"></ion-datetime>
+        </ion-item>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

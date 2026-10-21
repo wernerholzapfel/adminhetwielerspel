@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CareerService } from 'src/app/services/career.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { PredictionScoreService } from 'src/app/services/prediction-score.service';
 import { UiService } from 'src/app/services/ui.service';
@@ -10,7 +11,7 @@ import { UiService } from 'src/app/services/ui.service';
 })
 export class StandenPage implements OnInit {
 
-  constructor(private predictionScoreService: PredictionScoreService, private uiService: UiService, private notificationService: NotificationService) { }
+  constructor(private predictionScoreService: PredictionScoreService,private careerService: CareerService, private uiService: UiService, private notificationService: NotificationService) { }
 
   ngOnInit() {
   }
@@ -58,6 +59,14 @@ export class StandenPage implements OnInit {
       .subscribe(response => {
         console.log(response)
         this.uiService.presentToast('Notificatie verstuurd')
+      })
+  }
+  
+  updateCareer() {
+    this.careerService.updateCareer()
+      .subscribe(response => {
+        console.log(response)
+        this.uiService.presentToast('All time ranking geupdate')
       })
   }
 

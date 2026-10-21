@@ -1,3 +1,4 @@
+import { IonDatetime } from '@ionic/angular';
 import {ITeam} from './team.model';
 import { ITour } from './tour.model';
 
@@ -20,6 +21,17 @@ export interface IRider {
   isOut?: boolean;
   position?: number;
   team?: ITeam;
+}
+
+export interface IPostRider {
+  firstName?: string;
+  firstNameShort?: string;
+  initials?: string;
+  surName?: string;
+  nationality?: string;
+  surNameShort?: string;
+  dateOfBirth?: Date;
+  isActive?: boolean;
 }
 
 export interface AddRidertoTeam {
