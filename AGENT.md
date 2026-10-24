@@ -104,8 +104,10 @@ npm run build           # → www/
 npm run deploy          # build + firebase deploy --only hosting
 ```
 
-**Let op:** `environment.ts` wijst standaard naar de **productie-API**. Zet voor testen de regel met `http://localhost:3000`
-aan en draai `../wielrenapi` lokaal tegen een **lokale** database. De `.env` van de API wijst ook naar productie.
+**Omgevingen:** `ng serve` (en `npm start`, de development-build) gebruikt `environment.ts`: de **lokale API**
+(`http://localhost:3000`, `../wielrenapi` met `.env.local`) en het **Firebase-testproject** `wielerspel-test`. Alleen
+`ng build` (production), `cap:sync` en de deploy gebruiken `environment.prod.ts` en dus productie.
+Testaccounts: zie `../wielrenapi/README.md`. `--configuration test` bestaat nog als alias van development.
 
 ---
 
