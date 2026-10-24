@@ -91,6 +91,12 @@ export class BeheerPage {
       title: 'Stand en app',
       actions: [
         {
+          key: 'finished',
+          label: 'Update afgerond',
+          description: 'Leegt de cache en laat de app alle data opnieuw ophalen. Zonder pushmelding.',
+          run: () => this.api.updateFinished(this.tours.tourId()!),
+        },
+        {
           key: 'cache',
           label: 'Cache legen',
           description: 'De app haalt de stand opnieuw op.',

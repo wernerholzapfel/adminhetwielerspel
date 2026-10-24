@@ -121,6 +121,9 @@ export class ApiService {
   invalidateCache() {
     return this.http.put<unknown>(`${this.base}/participants/cache`, {});
   }
+  updateFinished(tourId: string) {
+    return this.http.put<unknown>(`${this.base}/notification/last-updated/${tourId}`, {});
+  }
   sendNotification() {
     return this.http.post<unknown>(`${this.base}/notification`, null);
   }
