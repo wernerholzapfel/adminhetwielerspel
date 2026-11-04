@@ -86,7 +86,8 @@ body {
   padding: 16px 20px;
   border-bottom: 1px solid var(--hws-line);
 
-  .adm-card > & {
+  // Over de padding van de kaart heen; een flush-kaart heeft geen padding.
+  .adm-card:not(.adm-card--flush) > & {
     margin: -20px -20px 0;
   }
 }
