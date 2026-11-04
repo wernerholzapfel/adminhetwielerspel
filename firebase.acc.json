@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "public": "www-acc",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "site": "wielerspel-test-admin"
+  }
+}

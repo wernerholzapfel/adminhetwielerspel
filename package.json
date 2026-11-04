@@ -11,7 +11,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
-    "deploy": "ng build && firebase deploy --only hosting"
+    "deploy": "ng build && firebase deploy --only hosting",
+    "build:acc": "ng build --configuration acc && node scripts/check-acc-build.mjs",
+    "deploy:acc": "npm run build:acc && firebase deploy --only hosting --project wielerspel-test --config firebase.acc.json"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

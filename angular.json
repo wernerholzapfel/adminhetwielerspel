@@ -68,6 +68,31 @@
                 }
               ]
             },
+            "acc": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.acc.ts"
+                }
+              ],
+              "outputPath": {
+                "base": "www-acc",
+                "browser": ""
+              }
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -86,6 +111,9 @@
           "configurations": {
             "production": {
               "buildTarget": "admin:build:production"
+            },
+            "acc": {
+              "buildTarget": "admin:build:acc"
             },
             "development": {
               "buildTarget": "admin:build:development"

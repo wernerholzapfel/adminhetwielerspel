@@ -107,6 +107,9 @@ npm run deploy          # build + firebase deploy --only hosting
 **Omgevingen:** `ng serve` (en `npm start`, de development-build) gebruikt `environment.ts`: de **lokale API**
 (`http://localhost:3000`, `../wielrenapi` met `.env.local`) en het **Firebase-testproject** `wielerspel-test`. Alleen
 `ng build` (production), `cap:sync` en de deploy gebruiken `environment.prod.ts` en dus productie.
+**Acc** (online testen): `npm run deploy:acc` bouwt met `environment.acc.ts` (acc-API `https://wielrenapi.onrender.com`
+en `wielerspel-test`) naar `www-acc`, controleert met `scripts/check-acc-build.mjs` dat er geen productie in zit, en
+zet het op `https://wielerspel-test-admin.web.app` (`firebase.acc.json`). Zie `wielrenapi/docs/acc.md`.
 Testaccounts: zie `../wielrenapi/README.md`. `--configuration test` bestaat nog als alias van development.
 
 ---
