@@ -22,6 +22,7 @@ const ICONS = {
   'chevron-down': 'M6 9l6 6 6-6',
   close: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   check: 'M5 12l5 5 9-10',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',

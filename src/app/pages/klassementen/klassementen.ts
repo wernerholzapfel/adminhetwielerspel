@@ -58,9 +58,11 @@ const TOP = 20;
           <section class="adm-card">
             <h2 class="adm-h2">Opslaan</h2>
             <p class="adm-muted">Opslaan, de punten van dit klassement berekenen en de stand vernieuwen.</p>
-            <button class="adm-btn adm-btn--accent" type="button" [disabled]="busy() || !entries().length" (click)="save()">
+            <button class="adm-btn adm-btn--accent" type="button" [disabled]="busy() || !entries().length" (click)="save(true)">
               {{ busy() ? 'Bezig…' : 'Opslaan en punten berekenen' }}
             </button>
+            <p class="adm-muted">Nog niet klaar? Sla het tussendoor op; de punten en de stand veranderen dan nog niet.</p>
+            <button class="adm-btn" type="button" [disabled]="busy() || !entries().length" (click)="save(false)">Alleen opslaan</button>
           </section>
         </aside>
       </div>
@@ -103,7 +105,8 @@ export class KlassementenPage {
       .map(c => byId.get(c.tourrider.id) ?? c.tourrider);
   });
 
-  protected async save() {
+  /** Slaat het klassement op; met `calculate` ook de punten berekenen en de cache legen, anders alleen opslaan. */
+  protected async save(calculate: boolean) {
     const tourId = this.tours.tourId();
     if (!tourId) return;
     const kind = this.kind();
@@ -115,9 +118,13 @@ export class KlassementenPage {
           this.entries().map((tr, i) => ({ position: i + 1, tour: { id: tourId }, tourrider: { id: tr.id } })),
         ),
       );
-      await firstValueFrom(this.api.updateScore(kind.key, tourId));
-      await firstValueFrom(this.api.invalidateCache());
-      this.toast.show(`${kind.label}klassement opgeslagen en punten berekend`, 'success');
+      if (calculate) {
+        await firstValueFrom(this.api.updateScore(kind.key, tourId));
+        await firstValueFrom(this.api.invalidateCache());
+        this.toast.show(`${kind.label}klassement opgeslagen en punten berekend`, 'success');
+      } else {
+        this.toast.show(`${kind.label}klassement opgeslagen, punten nog niet berekend`, 'success');
+      }
       this.saved.reload();
     } catch (err) {
       this.toast.show(errorMessage(err, 'Opslaan mislukt'), 'error');

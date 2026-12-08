@@ -119,6 +119,7 @@ function isTyping(target: EventTarget | null): boolean {
                         tabindex="0"
                         [id]="'row-' + tr.id"
                         [class.is-warn]="!hasValue(tr.waarde)"
+                        [class.is-replacing]="replacing()?.id === tr.id"
                         (keydown)="onRowKey($event, tr, i)"
                       >
                         <td class="name-cell">
@@ -133,6 +134,9 @@ function isTyping(target: EventTarget | null): boolean {
                           </div>
                         </td>
                         <td class="actions">
+                          <button class="hws-icon-btn" type="button" [attr.aria-label]="'Vervang ' + name(tr.rider)" title="Vervangen door een andere renner" (click)="startReplace(tr)">
+                            <hws-icon name="swap" [size]="18" />
+                          </button>
                           <button class="hws-icon-btn" type="button" [attr.aria-label]="'Verwijder ' + name(tr.rider)" (click)="remove(tr)">
                             <hws-icon name="close" [size]="18" />
                           </button>
@@ -143,8 +147,21 @@ function isTyping(target: EventTarget | null): boolean {
                 </table>
               </div>
 
-              <div class="add">
-                <label class="adm-label" for="add-rider">Renner {{ roster().length + 1 }} toevoegen</label>
+              <div class="add" [class.replace]="replacing()">
+                <div class="add-head">
+                  <label class="adm-label" for="add-rider">
+                    <span>
+                      @if (replacing(); as old) {
+                        Vervang <strong>{{ name(old.rider) }}</strong> door…
+                      } @else {
+                        Renner {{ roster().length + 1 }} toevoegen
+                      }
+                    </span>
+                  </label>
+                  @if (replacing()) {
+                    <button class="adm-btn" type="button" (click)="cancelReplace()">Annuleer</button>
+                  }
+                </div>
                 <input
                   #search
                   id="add-rider"
@@ -159,7 +176,7 @@ function isTyping(target: EventTarget | null): boolean {
                 @if (query().length >= 2) {
                   <div class="adm-dropdown" role="listbox" aria-label="Zoekresultaten">
                     @for (r of results(); track r.id; let i = $index) {
-                      <button type="button" role="option" [class.is-active]="i === active()" [attr.aria-selected]="i === active()" (click)="add(r)">
+                      <button type="button" role="option" [class.is-active]="i === active()" [attr.aria-selected]="i === active()" (click)="pick(r)">
                         <hws-flag [country]="r.nationality" size="small" />
                         {{ name(r) }}
                       </button>
@@ -280,11 +297,24 @@ function isTyping(target: EventTarget | null): boolean {
     }
     .actions {
       text-align: right;
+      white-space: nowrap;
     }
     .add {
       padding: 12px 20px 16px;
       border-top: 1px solid var(--hws-line);
       max-width: 480px;
+    }
+    .add.replace {
+      background: var(--hws-primary-soft);
+    }
+    .add-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .roster tr.is-replacing td {
+      background: var(--hws-primary-soft);
     }
     .add input {
       width: 100%;
@@ -340,6 +370,9 @@ export class RennersPage {
       r => r,
     );
   });
+
+  /** De renner die vervangen wordt; het zoekveld kiest dan de vervanger in plaats van een extra renner. */
+  protected readonly replacing = signal<TourRider | null>(null);
 
   protected readonly draft = signal<{ draft: NewRiderDraft; team: Team | null } | null>(null);
   protected readonly busy = signal(false);
@@ -402,10 +435,11 @@ export class RennersPage {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const rider = results[this.active()];
-      if (rider) this.add(rider);
+      if (rider) this.pick(rider);
       else if (this.query().length >= 2 && this.currentTeam()) this.openNewRider(this.query(), this.currentTeam()!);
     } else if (event.key === 'Escape') {
       this.query.set('');
+      this.replacing.set(null);
     }
   }
 
@@ -457,6 +491,41 @@ export class RennersPage {
     }
   }
 
+  /** Uit de zoekresultaten: vervangen als er een renner vervangen wordt, anders toevoegen. */
+  protected pick(rider: Rider) {
+    const old = this.replacing();
+    return old ? this.replace(old, rider) : this.add(rider);
+  }
+
+  protected startReplace(tr: TourRider) {
+    this.replacing.set(tr);
+    this.query.set('');
+    this.active.set(0);
+    this.searchInput()?.nativeElement.focus();
+  }
+
+  protected cancelReplace() {
+    this.replacing.set(null);
+    this.query.set('');
+  }
+
+  protected async replace(old: TourRider, rider: Rider) {
+    const message =
+      `${riderName(old.rider)} vervangen door ${riderName(rider)}?\n\n` +
+      `Ploeg en waarde blijven gelijk. Deelnemers die ${riderName(old.rider)} kozen, krijgen ${riderName(rider)} in hun team.`;
+    if (!confirm(message)) return;
+    this.query.set('');
+    this.active.set(0);
+    try {
+      const { teams } = await firstValueFrom(this.api.replaceTourRider(old.id, rider.id));
+      this.replacing.set(null);
+      this.tours.teams.reload();
+      this.toast.show(`${riderName(old.rider)} vervangen door ${riderName(rider)} · ${teams} ${teams === 1 ? 'team' : 'teams'} aangepast`, 'success');
+    } catch (err) {
+      this.toast.show(errorMessage(err, 'Vervangen mislukt'), 'error');
+    }
+  }
+
   protected async remove(tr: TourRider) {
     try {
       await firstValueFrom(this.api.deleteTourRider(tr.id));
@@ -484,7 +553,10 @@ export class RennersPage {
     const team = this.draft()?.team ?? null;
     this.draft.set(null);
     this.riders.reload();
-    if (team) {
+    const old = this.replacing();
+    if (old) {
+      await this.replace(old, rider);
+    } else if (team) {
       await this.add(rider, team);
       this.toast.show(`${riderName(rider)} aangemaakt en toegevoegd aan ${team.teamName}`, 'success');
     } else {

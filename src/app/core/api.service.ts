@@ -82,6 +82,10 @@ export class ApiService {
   updateTourRider(body: { id: string; waarde?: number; isOut?: boolean; latestEtappe?: { id: string } | null }) {
     return this.http.put<unknown>(`${this.base}/tourriders`, body);
   }
+  /** Vervangt de renner op deze plek; teams van deelnemers krijgen de nieuwe renner. */
+  replaceTourRider(id: string, riderId: string) {
+    return this.http.put<{ tourrider: TourRider; teams: number }>(`${this.base}/tourriders/${id}/rider`, { riderId });
+  }
   deleteTourRider(id: string) {
     return this.http.delete<unknown>(`${this.base}/tourriders/${id}`);
   }
